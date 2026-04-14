@@ -1,3 +1,10 @@
+/**
+ * DealFlow - CRM & Sales Pipeline Management
+ * Developed by Adi Suswiantara
+ * 
+ * "Code with heart, build with logic."
+ */
+
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
@@ -5,6 +12,7 @@ import jwt from 'jsonwebtoken';
 const prisma = new PrismaClient();
 
 export class AuthService {
+  // Fungsi buat daftar user baru (pake hashing password biar aman)
   async register(name: string, email: string, password: string) {
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
@@ -21,12 +29,14 @@ export class AuthService {
     return { user, token };
   }
 
+  // Fungsi buat ngecek kredensial login
   async login(email: string, password: string) {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       throw new Error('Invalid email or password');
     }
 
+    // Bandingin password yang diketik ama yang di database
     const isValidPassword = await bcrypt.compare(password, user.password);
     if (!isValidPassword) {
       throw new Error('Invalid email or password');
@@ -44,6 +54,7 @@ export class AuthService {
     };
   }
 
+  // Cari info profil user bedasarkan ID
   async getProfile(userId: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -57,6 +68,7 @@ export class AuthService {
     return user;
   }
 
+  // Bikin token JWT buat session user (berlaku 7 hari)
   private generateToken(user: { id: string; email: string; role: string }) {
     return jwt.sign(
       { id: user.id, email: user.email, role: user.role },
@@ -65,3 +77,4 @@ export class AuthService {
     );
   }
 }
+

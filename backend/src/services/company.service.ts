@@ -1,8 +1,16 @@
+/**
+ * DealFlow - CRM & Sales Pipeline Management
+ * Developed by Adi Suswiantara
+ * 
+ * "Code with heart, build with logic."
+ */
+
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
 export class CompanyService {
+  // Fungsi buat nyari semua perusahaan, udah include paging ama search juga
   async findAll(page: number = 1, limit: number = 10, search?: string) {
     const skip = (page - 1) * limit;
     const where = search
@@ -38,6 +46,7 @@ export class CompanyService {
     };
   }
 
+  // Cari satu perusahaan detail lewat ID, sekalian ambil kontak ama deal-nya
   async findById(id: string) {
     const company = await prisma.company.findUnique({
       where: { id },
@@ -52,6 +61,7 @@ export class CompanyService {
     return company;
   }
 
+  // Simpan data perusahaan baru ke DB
   async create(data: {
     name: string;
     industry?: string;
@@ -62,6 +72,7 @@ export class CompanyService {
     return prisma.company.create({ data });
   }
 
+  // Update info perusahaan yang udah ada bedasarkan ID-nya
   async update(
     id: string,
     data: {
@@ -78,6 +89,7 @@ export class CompanyService {
     return prisma.company.update({ where: { id }, data });
   }
 
+  // Hapus data perusahaan selamanya dari sistem
   async delete(id: string) {
     const company = await prisma.company.findUnique({ where: { id } });
     if (!company) throw new Error('Company not found');
@@ -85,6 +97,7 @@ export class CompanyService {
     return prisma.company.delete({ where: { id } });
   }
 
+  // Ambil list pendek perusahaan buat dropdown pilih-pilih
   async getAll() {
     return prisma.company.findMany({
       orderBy: { name: 'asc' },
@@ -92,3 +105,4 @@ export class CompanyService {
     });
   }
 }
+

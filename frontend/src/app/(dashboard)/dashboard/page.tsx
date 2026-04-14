@@ -1,3 +1,10 @@
+/**
+ * DealFlow - CRM & Sales Pipeline Management
+ * Developed by Adi Suswiantara
+ * 
+ * "Code with heart, build with logic."
+ */
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -14,6 +21,7 @@ import {
 import toast from 'react-hot-toast';
 
 export default function DashboardPage() {
+  // State buat nyimpen ringkasan data ama list deal terbaru
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [recentDeals, setRecentDeals] = useState<Deal[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,21 +30,23 @@ export default function DashboardPage() {
     loadData();
   }, []);
 
+  // Fungsi buat ngambil semua data yang dibutuhin dashboard sekaligus
   const loadData = async () => {
     try {
       const [summaryRes, dealsRes] = await Promise.all([
         api.get('/deals/summary'),
-        api.get('/deals?limit=5'),
+        api.get('/deals?limit=5'), // Cukup ambil 5 deal terakhir aja
       ]);
       setSummary(summaryRes.data);
       setRecentDeals(dealsRes.data.data);
     } catch (error) {
-      toast.error('Gagal memuat data dashboard');
+      toast.error('Waduh, gagal ambil data ringkasan nih');
     } finally {
       setLoading(false);
     }
   };
 
+  // Kalo masih loading, tampilin skeleton biar cakep
   if (loading) {
     return (
       <div>
@@ -52,14 +62,14 @@ export default function DashboardPage() {
 
   return (
     <div>
-      {/* Stats Grid */}
+      {/* Kotak-kotak Statistik Utama */}
       <div className="stats-grid">
         <div className="stat-card primary">
           <div className="stat-icon primary">
             <HandshakeIcon size={24} />
           </div>
           <div className="stat-info">
-            <div className="stat-label">Total Deals</div>
+            <div className="stat-label">Total Penawaran (Deals)</div>
             <div className="stat-value">{summary?.totalDeals || 0}</div>
           </div>
         </div>
@@ -69,7 +79,7 @@ export default function DashboardPage() {
             <Building2 size={24} />
           </div>
           <div className="stat-info">
-            <div className="stat-label">Total Companies</div>
+            <div className="stat-label">Total Perusahaan</div>
             <div className="stat-value">{summary?.totalCompanies || 0}</div>
           </div>
         </div>
@@ -79,7 +89,7 @@ export default function DashboardPage() {
             <Users size={24} />
           </div>
           <div className="stat-info">
-            <div className="stat-label">Total Contacts</div>
+            <div className="stat-label">Total Kontak Client</div>
             <div className="stat-value">{summary?.totalContacts || 0}</div>
           </div>
         </div>
@@ -89,7 +99,7 @@ export default function DashboardPage() {
             <DollarSign size={24} />
           </div>
           <div className="stat-info">
-            <div className="stat-label">Total Deal Value</div>
+            <div className="stat-label">Omzet Potensial</div>
             <div className="stat-value currency">
               {formatCurrency(summary?.totalAmount || 0)}
             </div>
@@ -97,12 +107,12 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Pipeline Summary */}
+      {/* Ringkasan Pipeline (Berdasarkan Status) */}
       <div className="card" style={{ marginBottom: 24 }}>
         <div className="card-header">
           <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TrendingUp size={18} />
-            Pipeline Summary
+            Progress Pipeline Saat Ini
           </h3>
         </div>
         <div className="card-body">
@@ -113,9 +123,9 @@ export default function DashboardPage() {
                   <span className="badge-dot"></span>
                   {getStatusLabel(item.status)}
                 </span>
-                <div className="pipeline-summary-value">{item.count}</div>
+                <div className="pipeline-summary-value">{item.count} Penawaran</div>
                 <div style={{ fontSize: 12, color: 'var(--slate-500)', marginTop: 4 }}>
-                  {formatCurrency(item.totalAmount)}
+                  Nilai: {formatCurrency(item.totalAmount)}
                 </div>
               </div>
             ))}
@@ -123,24 +133,24 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent Deals */}
+      {/* Daftar Penawaran Terbaru */}
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">Recent Deals</h3>
+          <h3 className="card-title">Update Data Terakhir</h3>
         </div>
         <div className="card-body recent-deals">
           {recentDeals.length === 0 ? (
             <div className="empty-state">
               <HandshakeIcon />
-              <h3>Belum ada deal</h3>
-              <p>Deal yang dibuat akan muncul di sini</p>
+              <h3>Gak ada deals terbaru</h3>
+              <p>Belum ada aktivitas deal yang tercatat belakangan ini</p>
             </div>
           ) : (
             recentDeals.map((deal) => (
               <div key={deal.id} className="deal-row">
                 <div className="deal-row-info">
                   <span className="deal-row-title">{deal.title}</span>
-                  <span className="deal-row-company">{deal.company?.name}</span>
+                  <span className="deal-row-company">{deal.company?.name || 'Tanpa Perusahaan'}</span>
                 </div>
                 <div className="deal-row-right">
                   <span className="deal-row-amount">{formatCurrency(deal.amount)}</span>
@@ -157,3 +167,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

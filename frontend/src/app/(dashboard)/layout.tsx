@@ -1,3 +1,10 @@
+/**
+ * DealFlow - CRM & Sales Pipeline Management
+ * Developed by Adi Suswiantara
+ * 
+ * "Code with heart, build with logic."
+ */
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -19,20 +26,22 @@ import {
 } from 'lucide-react';
 import { getInitials } from '@/lib/utils';
 
+// Menu navigasi samping
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/companies', label: 'Companies', icon: Building2 },
-  { href: '/contacts', label: 'Contacts', icon: Users },
-  { href: '/deals', label: 'Deals', icon: HandshakeIcon },
+  { href: '/companies', label: 'Perusahaan', icon: Building2 },
+  { href: '/contacts', label: 'Kontak', icon: Users },
+  { href: '/deals', label: 'Penawaran', icon: HandshakeIcon },
   { href: '/pipeline', label: 'Pipeline', icon: KanbanSquare },
 ];
 
+// Judul ama deskripsi halaman pas lagi dibuka
 const pageTitles: Record<string, { title: string; desc: string }> = {
-  '/dashboard': { title: 'Dashboard', desc: 'Ringkasan aktivitas dan pipeline' },
-  '/companies': { title: 'Companies', desc: 'Kelola data perusahaan' },
-  '/contacts': { title: 'Contacts', desc: 'Kelola data kontak' },
-  '/deals': { title: 'Deals', desc: 'Kelola pipeline penjualan' },
-  '/pipeline': { title: 'Pipeline', desc: 'Kanban board pipeline' },
+  '/dashboard': { title: 'Dashboard Utama', desc: 'Ringkasan aktivitas dan performa penjualan Anda' },
+  '/companies': { title: 'Daftar Perusahaan', desc: 'Kelola data perusahaan client Anda' },
+  '/contacts': { title: 'Kontak Person', desc: 'Kelola data orang-orang penting di client' },
+  '/deals': { title: 'Manajemen Deals', desc: 'Pantau semua negosiasi yang sedang berjalan' },
+  '/pipeline': { title: 'Visual Pipeline', desc: 'Pantau alur kerja lewat papan Kanban' },
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -42,7 +51,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // Load collapsed state from localStorage
+  // Ambil status sidebar (melebar/menciut) dari storage biar gak berubah pas refresh
   useEffect(() => {
     const saved = localStorage.getItem('dealflow_sidebar_collapsed');
     if (saved === 'true') {
@@ -56,6 +65,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     localStorage.setItem('dealflow_sidebar_collapsed', String(next));
   };
 
+  // Kalo belum login, tendang balik ke halaman login
   useEffect(() => {
     if (!loading && !isAuthenticated) {
       router.replace('/login');
@@ -66,7 +76,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return (
       <div className="loading-container" style={{ minHeight: '100vh' }}>
         <div className="spinner spinner-lg"></div>
-        <p>Loading...</p>
+        <p>Bentar ya, lagi loading...</p>
       </div>
     );
   }
@@ -77,12 +87,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="dashboard-layout">
-      {/* Mobile Overlay */}
+      {/* Overlay buat mobile pas menu kebuka */}
       {sidebarOpen && (
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar / Menu Samping */}
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''} ${sidebarCollapsed ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="sidebar-logo">
@@ -92,7 +102,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
 
         <nav className="sidebar-nav">
-          <span className="sidebar-section-title">Menu</span>
+          <span className="sidebar-section-title">Navigasi Utama</span>
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -114,28 +124,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           })}
         </nav>
 
+        {/* Footer Sidebar buat tombol Logout */}
         <div className="sidebar-footer">
           <button
             className="sidebar-link"
             onClick={logout}
             style={{ color: '#ef4444' }}
-            title={sidebarCollapsed ? 'Logout' : undefined}
+            title={sidebarCollapsed ? 'Keluar' : undefined}
           >
             <LogOut />
-            <span>Logout</span>
+            <span>Keluar Aplikasi</span>
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Konten Utama */}
       <div className={`main-content ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-        {/* Navbar */}
+        {/* Navbar Atas */}
         <header className="navbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {/* Tombol menu buat mobile */}
             <button className="mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
               {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <button className="desktop-toggle-btn" onClick={toggleSidebar} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {/* Tombol ciutkan sidebar buat desktop */}
+            <button className="desktop-toggle-btn" onClick={toggleSidebar} title={sidebarCollapsed ? 'Lebarkan menu' : 'Ciutkan menu'}>
               {sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
             </button>
             <div className="navbar-title">
@@ -145,19 +158,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
 
           <div className="navbar-actions">
+            {/* Info User yang lagi login */}
             <div className="navbar-user">
               <div className="navbar-avatar">
                 {user ? getInitials(user.name) : '?'}
               </div>
               <div className="navbar-user-info">
                 <span className="navbar-user-name">{user?.name}</span>
-                <span className="navbar-user-role">{user?.role?.toLowerCase()}</span>
+                <span className="navbar-user-role">{user?.role?.toLowerCase() || 'User'}</span>
               </div>
             </div>
           </div>
         </header>
 
-        {/* Page Content */}
+        {/* Area Render Halaman */}
         <main className="page-content">
           {children}
         </main>
@@ -165,3 +179,4 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     </div>
   );
 }
+
